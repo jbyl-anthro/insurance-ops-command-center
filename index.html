@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Operations Command Center</title>
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1a2234;
+            --bg-card: #1e293b;
+            --border-color: #2d3a4f;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #3b82f6;
+            --accent-teal: #14b8a6;
+            --accent-amber: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --accent-rose: #f43f5e;
+            --accent-emerald: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Compact Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 52px;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 12px; }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-teal) 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .logo-text { font-size: 15px; font-weight: 600; }
+        .logo-subtitle { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .demo-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-tertiary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .demo-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .demo-btn:hover { border-color: var(--accent-blue); }
+        .demo-btn.primary { background: var(--accent-blue); border-color: var(--accent-blue); }
+
+        .speed-toggle { display: flex; gap: 2px; }
+
+        .speed-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .speed-btn.active { background: var(--accent-blue); color: white; }
+
+        .header-right { display: flex; align-items: center; gap: 16px; }
+
+        .system-time { text-align: right; }
+        .time-display { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .date-display { font-size: 10px; color: var(--text-muted); }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--accent-emerald);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-emerald);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* Compact Metrics Bar */
+        .metrics-bar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 20px;
+            display: flex;
+            gap: 16px;
+            height: 56px;
+        }
+
+        .metric-card {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
+        .metric-value { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .metric-trend { font-size: 9px; color: var(--text-muted); }
+        .metric-trend.up { color: var(--accent-emerald); }
+
+        .metric-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .metric-icon.blue { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+        .metric-icon.teal { background: rgba(20, 184, 166, 0.15); color: var(--accent-teal); }
+        .metric-icon.amber { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+        .metric-icon.purple { background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); }
+        .metric-icon.emerald { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+
+        /* Main Layout - Fixed Height */
+        .main-container {
+            display: grid;
+            grid-template-columns: 220px 1fr 340px;
+            grid-template-rows: 1fr auto;
+            gap: 12px;
+            padding: 12px 20px;
+            height: calc(100vh - 108px);
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-tertiary);
+            flex-shrink: 0;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .panel-badge {
+            background: var(--accent-blue);
+            color: white;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        /* Agent Cards - Compact */
+        .agents-panel { grid-row: span 2; }
+
+        .agent-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            transition: all 0.3s;
+        }
+
+        .agent-card.processing {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.2);
+        }
+
+        .agent-card.escalated {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 8px rgba(139, 92, 246, 0.2);
+        }
+
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .agent-name { font-size: 11px; font-weight: 600; }
+
+        .agent-status-badge {
+            font-size: 8px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .agent-status-badge.idle { background: rgba(100, 116, 139, 0.2); color: var(--text-muted); }
+        .agent-status-badge.processing { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+        .agent-status-badge.escalated { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+
+        .agent-activity {
+            font-size: 10px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Work Queue - Compact */
+        .work-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .work-item:hover { border-color: var(--accent-blue); }
+        .work-item.processing { border-left: 3px solid var(--accent-blue); }
+        .work-item.completed { border-left: 3px solid var(--accent-emerald); opacity: 0.7; }
+        .work-item.escalated { border-left: 3px solid var(--accent-purple); background: rgba(139, 92, 246, 0.05); }
+        .work-item.pending { border-left: 3px solid var(--text-muted); }
+
+        .work-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .work-item-type { font-size: 9px; color: var(--text-muted); text-transform: uppercase; }
+        .work-item-id { font-size: 9px; color: var(--text-muted); font-family: monospace; }
+        .work-item-title { font-size: 11px; font-weight: 500; line-height: 1.3; }
+
+        .priority-indicator {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .priority-high { background: var(--accent-rose); }
+        .priority-medium { background: var(--accent-amber); }
+
+        /* Processing Panel - Compact */
+        .processing-panel { grid-row: span 2; }
+
+        .active-processing {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        .active-processing.has-activity { border-color: var(--accent-blue); }
+
+        .processing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .processing-agent {
+            font-size: 10px;
+            color: var(--accent-blue);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .processing-time { font-size: 9px; color: var(--text-muted); }
+        .processing-item-title { font-size: 11px; font-weight: 500; margin-bottom: 6px; }
+
+        .processing-step {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 10px;
+        }
+
+        .step-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            flex-shrink: 0;
+        }
+
+        .step-indicator.complete { background: var(--accent-emerald); color: white; }
+        .step-indicator.active { background: var(--accent-blue); color: white; animation: stepPulse 1s infinite; }
+        .step-indicator.pending { background: var(--bg-tertiary); color: var(--text-muted); border: 1px solid var(--border-color); }
+
+        @keyframes stepPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .step-content { flex: 1; }
+        .step-title { color: var(--text-primary); font-size: 10px; }
+        .step-detail { color: var(--text-muted); font-size: 9px; }
+
+        .system-access { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border-color); }
+        .system-access-title { font-size: 9px; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; }
+        .system-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .system-badge {
+            font-size: 9px;
+            padding: 3px 6px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            color: var(--text-secondary);
+        }
+
+        .system-badge.active {
+            border-color: var(--accent-teal);
+            color: var(--accent-teal);
+        }
+
+        /* Escalation Panel */
+        .escalation-panel {
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid var(--accent-purple);
+            border-radius: 6px;
+            padding: 10px;
+            display: none;
+        }
+
+        .escalation-panel.visible { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .escalation-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .escalation-icon {
+            width: 22px;
+            height: 22px;
+            background: var(--accent-purple);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .escalation-title { font-size: 11px; font-weight: 600; color: var(--accent-purple); }
+
+        .escalation-reason {
+            font-size: 10px;
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .escalation-actions { display: flex; gap: 6px; }
+
+        .escalation-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 4px;
+            border: none;
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .escalation-btn.approve { background: var(--accent-emerald); color: white; }
+        .escalation-btn.reject { background: var(--accent-rose); color: white; }
+        .escalation-btn.info { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); }
+        .escalation-btn:hover { transform: translateY(-1px); }
+
+        /* Audit Log - Compact */
+        .audit-panel { grid-column: span 2; }
+
+        .audit-header-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+        }
+
+        .audit-filter-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover { color: var(--text-secondary); }
+        .filter-btn.active { color: white; background: var(--accent-blue); }
+
+        .export-btn {
+            margin-left: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 9px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .export-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+        .audit-log { font-family: 'SF Mono', Monaco, monospace; font-size: 10px; padding: 6px; }
+
+        .audit-entry {
+            display: grid;
+            grid-template-columns: 70px 90px 70px 90px 1fr;
+            gap: 10px;
+            padding: 5px 8px;
+            border-radius: 3px;
+            transition: background 0.2s;
+            align-items: center;
+        }
+
+        .audit-entry:hover { background: var(--bg-tertiary); }
+        .audit-entry.new { animation: auditHighlight 2s ease; }
+
+        @keyframes auditHighlight { 0% { background: rgba(59, 130, 246, 0.2); } 100% { background: transparent; } }
+
+        .audit-timestamp { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .audit-agent { color: var(--accent-teal); font-weight: 500; }
+
+        .audit-action {
+            padding: 2px 5px;
+            border-radius: 2px;
+            font-size: 9px;
+            font-weight: 500;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .audit-action.classify { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+        .audit-action.route { background: rgba(20, 184, 166, 0.2); color: var(--accent-teal); }
+        .audit-action.query { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); }
+        .audit-action.validate { background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); }
+        .audit-action.escalate { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+        .audit-action.resolve { background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); }
+
+        .audit-workitem { color: var(--text-muted); font-family: monospace; }
+        .audit-detail { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 20px; color: var(--text-muted); font-size: 11px; }
+        .empty-icon { font-size: 24px; margin-bottom: 8px; opacity: 0.5; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.visible { display: flex; }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 500px;
+            max-height: 70vh;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title { font-size: 14px; font-weight: 600; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-content { padding: 16px; overflow-y: auto; max-height: 55vh; }
+        .modal-section { margin-bottom: 16px; }
+        .modal-section-title { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+
+        .modal-field { display: flex; margin-bottom: 6px; font-size: 12px; }
+        .modal-field-label { width: 120px; color: var(--text-muted); flex-shrink: 0; }
+        .modal-field-value { color: var(--text-primary); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">AI</div>
+                <div>
+                    <div class="logo-text">Operations Command Center</div>
+                    <div class="logo-subtitle">Multi-Agent AI System</div>
+                </div>
+            </div>
+        </div>
+        <div class="demo-controls">
+            <button class="demo-btn primary" id="startDemo" onclick="toggleDemo()">
+                <span id="playIcon">&#9654;</span>
+                <span id="playText">Start Demo</span>
+            </button>
+            <button class="demo-btn" onclick="resetDemo()">&#8635; Reset</button>
+            <div class="speed-toggle">
+                <button class="speed-btn active" data-speed="normal" onclick="setSpeed('normal')">Normal</button>
+                <button class="speed-btn" data-speed="fast" onclick="setSpeed('fast')">Fast</button>
+                <button class="speed-btn" data-speed="instant" onclick="setSpeed('instant')">Instant</button>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="system-time">
+                <div class="time-display" id="currentTime">8:47 AM</div>
+                <div class="date-display">Nov 14, 2024</div>
+            </div>
+            <div class="system-status">
+                <div class="status-dot"></div>
+                <span>All Systems Operational</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="metrics-bar">
+        <div class="metric-card">
+            <div class="metric-info">
+                <span class="metric-label">Active Items</span>
+                <span class="metric-value" id="metricActive">0</span>
+            </div>
+            <div class="metric-icon blue">&#128203;</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-info">
+                <span class="metric-label">Processing</span>
+                <span class="metric-value" id="metricProcessing">0</span>
+            </div>
+            <div class="metric-icon teal">&#9881;</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-info">
+                <span class="metric-label">Completed</span>
+                <span class="metric-value" id="metricCompleted">0</span>
+                <span class="metric-trend up" id="completedTrend"></span>
+            </div>
+            <div class="metric-icon emerald">&#10003;</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-info">
+                <span class="metric-label">Escalations</span>
+                <span class="metric-value" id="metricEscalations">0</span>
+            </div>
+            <div class="metric-icon purple">&#9888;</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-info">
+                <span class="metric-label">Avg Response</span>
+                <span class="metric-value" id="metricSLA">--</span>
+            </div>
+            <div class="metric-icon amber">&#9200;</div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Agent Status -->
+        <div class="panel agents-panel">
+            <div class="panel-header">
+                <span class="panel-title">&#129302; Agents</span>
+                <span class="panel-badge" id="agentActiveCount">0 Active</span>
+            </div>
+            <div class="panel-content" id="agentsList">
+                <div class="agent-card" id="agent-orchestrator">
+                    <div class="agent-header">
+                        <div class="agent-name">Orchestrator</div>
+                        <span class="agent-status-badge idle" id="orchestrator-status">Idle</span>
+                    </div>
+                    <div class="agent-activity" id="orchestrator-activity">Monitoring queues...</div>
+                </div>
+                <div class="agent-card" id="agent-intake">
+                    <div class="agent-header">
+                        <div class="agent-name">Work Intake</div>
+                        <span class="agent-status-badge idle" id="intake-status">Idle</span>
+                    </div>
+                    <div class="agent-activity" id="intake-activity">Ready for intake...</div>
+                </div>
+                <div class="agent-card" id="agent-policy">
+                    <div class="agent-header">
+                        <div class="agent-name">Policy Services</div>
+                        <span class="agent-status-badge idle" id="policy-status">Idle</span>
+                    </div>
+                    <div class="agent-activity" id="policy-activity">Standing by...</div>
+                </div>
+                <div class="agent-card" id="agent-billing">
+                    <div class="agent-header">
+                        <div class="agent-name">Billing & Payments</div>
+                        <span class="agent-status-badge idle" id="billing-status">Idle</span>
+                    </div>
+                    <div class="agent-activity" id="billing-activity">Standing by...</div>
+                </div>
+                <div class="agent-card" id="agent-status">
+                    <div class="agent-header">
+                        <div class="agent-name">Status & Comms</div>
+                        <span class="agent-status-badge idle" id="status-status">Idle</span>
+                    </div>
+                    <div class="agent-activity" id="status-activity">Standing by...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Queue -->
+        <div class="panel queue-panel">
+            <div class="panel-header">
+                <span class="panel-title">&#128229; Work Queue</span>
+                <span class="panel-badge" id="queueCount">0 Items</span>
+            </div>
+            <div class="panel-content" id="workQueue">
+                <div class="empty-state">
+                    <div class="empty-icon">&#128229;</div>
+                    <div>No work items yet</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Processing -->
+        <div class="panel processing-panel">
+            <div class="panel-header">
+                <span class="panel-title">&#9881; Active Processing</span>
+                <span class="panel-badge">Live</span>
+            </div>
+            <div class="panel-content" id="processingView">
+                <div class="empty-state">
+                    <div class="empty-icon">&#9881;</div>
+                    <div>Waiting for activity...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="panel audit-panel">
+            <div class="panel-header">
+                <span class="panel-title">&#128209; Audit Trail</span>
+                <span class="panel-badge" id="auditCount">0 Entries</span>
+            </div>
+            <div class="audit-header-row">
+                <span class="audit-filter-label">Filter:</span>
+                <button class="filter-btn active" data-filter="all" onclick="filterAudit('all')">All</button>
+                <button class="filter-btn" data-filter="classify" onclick="filterAudit('classify')">Classify</button>
+                <button class="filter-btn" data-filter="route" onclick="filterAudit('route')">Route</button>
+                <button class="filter-btn" data-filter="query" onclick="filterAudit('query')">Query</button>
+                <button class="filter-btn" data-filter="validate" onclick="filterAudit('validate')">Validate</button>
+                <button class="filter-btn" data-filter="escalate" onclick="filterAudit('escalate')">Escalate</button>
+                <button class="filter-btn" data-filter="resolve" onclick="filterAudit('resolve')">Resolve</button>
+                <button class="export-btn" onclick="exportAuditLog()">&#128190; Export JSON</button>
+            </div>
+            <div class="panel-content audit-log" id="auditLog">
+                <div class="empty-state">
+                    <div class="empty-icon">&#128209;</div>
+                    <div>Audit log empty</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="workItemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" id="modalTitle">Work Item Details</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-content" id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const workItems = [
+            {
+                id: "WI-2024-001", type: "policy-change", category: "policy", source: "Email",
+                title: "Add vehicle to fleet policy - urgent next-day effective",
+                priority: "high", slaMinutes: 120,
+                data: { policyNumber: "CPP-2024-00892", namedInsured: "Great Lakes Logistics, Inc.", request: "Add 2024 Freightliner Cascadia", vin: "1FUJGLDR5RSAF8847", effectiveDate: "Tomorrow", agent: "Susan Chen, Midwest Commercial" },
+                processingSteps: [
+                    { agent: "intake", action: "classify", detail: "Classified as Fleet Endorsement - Vehicle Add" },
+                    { agent: "intake", action: "route", detail: "Routed to Policy Services Agent" },
+                    { agent: "policy", action: "query", detail: "Querying PolicyCenter for policy details", system: "PolicyCenter" },
+                    { agent: "policy", action: "validate", detail: "Validating VIN and fleet eligibility" },
+                    { agent: "orchestrator", action: "resolve", detail: "Endorsement validated - ready for processing" }
+                ]
+            },
+            {
+                id: "WI-2024-002", type: "billing-exception", category: "billing", source: "System Alert",
+                title: "Payment variance - $847.00 discrepancy",
+                priority: "medium", slaMinutes: 240,
+                data: { accountNumber: "ACCT-GL-00892", invoiceAmount: "$12,450.00", paymentReceived: "$11,603.00", variance: "$847.00", paymentRef: "Check #4492" },
+                processingSteps: [
+                    { agent: "intake", action: "classify", detail: "Classified as Payment Exception - Underpayment" },
+                    { agent: "intake", action: "route", detail: "Routed to Billing Agent" },
+                    { agent: "billing", action: "query", detail: "Querying BillingHub for invoice breakdown", system: "BillingHub" },
+                    { agent: "billing", action: "validate", detail: "Variance analysis: installment fee not included" },
+                    { agent: "orchestrator", action: "resolve", detail: "Root cause identified - follow-up queued" }
+                ]
+            },
+            {
+                id: "WI-2024-003", type: "status-inquiry", category: "status", source: "Portal",
+                title: "Endorsement status inquiry - pending 4 days",
+                priority: "medium", slaMinutes: 60,
+                data: { policyNumber: "BOP-2024-02847", insured: "Riverside Coffee Roasters", endorsement: "Add hired/non-owned auto", status: "In Review" },
+                processingSteps: [
+                    { agent: "intake", action: "classify", detail: "Classified as Status Inquiry" },
+                    { agent: "intake", action: "route", detail: "Routed to Status Agent" },
+                    { agent: "status", action: "query", detail: "Querying PolicyCenter for status", system: "PolicyCenter" },
+                    { agent: "status", action: "validate", detail: "Status: Pending UW - additional info requested" },
+                    { agent: "orchestrator", action: "resolve", detail: "Response drafted with status update" }
+                ]
+            },
+            {
+                id: "WI-2024-004", type: "coverage-verification", category: "claims", source: "Claims",
+                title: "Coverage verification - BI scope question",
+                priority: "high", slaMinutes: 60,
+                data: { claimNumber: "CLM-2024-08847", policyNumber: "CPP-2024-01129", insured: "Summit Manufacturing", question: "Contingent BI for supplier disruption?", adjuster: "Mark Torres" },
+                processingSteps: [
+                    { agent: "intake", action: "classify", detail: "Classified as Coverage Verification - High Priority" },
+                    { agent: "intake", action: "route", detail: "Routed to Policy Services" },
+                    { agent: "policy", action: "query", detail: "Retrieving policy forms", system: "PolicyCenter" },
+                    { agent: "policy", action: "query", detail: "Cross-referencing ClaimsPro", system: "ClaimsPro" },
+                    { agent: "orchestrator", action: "resolve", detail: "Coverage confirmed per CG 20 01" }
+                ]
+            },
+            {
+                id: "WI-2024-005", type: "cancellation-request", category: "policy", source: "Agent Portal",
+                title: "Flat cancel request - CONFLICT: open claim",
+                priority: "high", slaMinutes: 120, isEscalation: true,
+                data: { policyNumber: "CGL-2024-00447", insured: "Northside Contractors", requestType: "Flat Cancel", conflictingClaim: "CLM-2024-09012", escalationReason: "Policy has active claim #CLM-2024-09012. Cancellation requires supervisor approval per procedure OP-142." },
+                processingSteps: [
+                    { agent: "intake", action: "classify", detail: "Classified as Cancellation Request" },
+                    { agent: "intake", action: "route", detail: "Routed to Policy Services" },
+                    { agent: "policy", action: "query", detail: "Querying PolicyCenter", system: "PolicyCenter" },
+                    { agent: "policy", action: "query", detail: "Cross-checking ClaimsPro", system: "ClaimsPro" },
+                    { agent: "policy", action: "validate", detail: "CONFLICT: Open claim with DOL in policy period" },
+                    { agent: "orchestrator", action: "escalate", detail: "Escalating - blocked by procedure OP-142" }
+                ]
+            },
+            {
+                id: "WI-2024-006", type: "system-discrepancy", category: "policy", source: "Internal",
+                title: "System mismatch - approved endorsement shows pending",
+                priority: "medium", slaMinutes: 180,
+                data: { policyNumber: "WC-2024-00338", endorsement: "Classification code change", uwApproval: "2 days ago", systemStatus: "Pending UW Review", impact: "Cannot issue updated certs" },
+                processingSteps: [
+                    { agent: "intake", action: "classify", detail: "Classified as System Discrepancy" },
+                    { agent: "intake", action: "route", detail: "Routed to Policy Services" },
+                    { agent: "policy", action: "query", detail: "Checking endorsement workflow", system: "PolicyCenter" },
+                    { agent: "policy", action: "validate", detail: "Root cause: Workflow task not marked complete" },
+                    { agent: "orchestrator", action: "resolve", detail: "Correction ticket created" }
+                ]
+            }
+        ];
+
+        let state = {
+            demoRunning: false, demoPaused: false, speed: 'normal',
+            currentTime: new Date(2024, 10, 14, 8, 47, 0),
+            workItems: [], auditLog: [],
+            metrics: { active: 0, processing: 0, completed: 0, escalations: 0, totalSlaTime: 0, completedCount: 0 },
+            agentStats: {
+                orchestrator: { status: 'idle', activity: 'Monitoring queues...' },
+                intake: { status: 'idle', activity: 'Ready for intake...' },
+                policy: { status: 'idle', activity: 'Standing by...' },
+                billing: { status: 'idle', activity: 'Standing by...' },
+                status: { status: 'idle', activity: 'Standing by...' }
+            },
+            auditFilter: 'all', activeEscalation: null
+        };
+
+        const speedMultipliers = { normal: 1, fast: 0.4, instant: 0.05 };
+
+        function getDelay(baseMs) { return baseMs * speedMultipliers[state.speed]; }
+        function formatTime(date) { return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }); }
+        function formatTimestamp(date) { return date.toISOString(); }
+        function formatShortTime(date) { return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
+        function advanceTime(minutes) { state.currentTime = new Date(state.currentTime.getTime() + minutes * 60000); document.getElementById('currentTime').textContent = formatTime(state.currentTime); }
+
+        function updateMetrics() {
+            document.getElementById('metricActive').textContent = state.metrics.active;
+            document.getElementById('metricProcessing').textContent = state.metrics.processing;
+            document.getElementById('metricCompleted').textContent = state.metrics.completed;
+            document.getElementById('metricEscalations').textContent = state.metrics.escalations;
+            if (state.metrics.completedCount > 0) {
+                const avgSla = Math.round(state.metrics.totalSlaTime / state.metrics.completedCount);
+                document.getElementById('metricSLA').textContent = avgSla + 'm';
+            }
+        }
+
+        function updateAgentDisplay(agentId) {
+            const stats = state.agentStats[agentId];
+            document.getElementById(`${agentId}-status`).textContent = stats.status.charAt(0).toUpperCase() + stats.status.slice(1);
+            document.getElementById(`${agentId}-status`).className = `agent-status-badge ${stats.status}`;
+            document.getElementById(`agent-${agentId}`).className = `agent-card ${stats.status}`;
+            document.getElementById(`${agentId}-activity`).textContent = stats.activity;
+            const activeAgents = Object.values(state.agentStats).filter(a => a.status === 'processing').length;
+            document.getElementById('agentActiveCount').textContent = activeAgents + ' Active';
+        }
+
+        function renderWorkQueue() {
+            const container = document.getElementById('workQueue');
+            if (state.workItems.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">&#128229;</div><div>No work items yet</div></div>';
+                return;
+            }
+            container.innerHTML = state.workItems.map(item => `
+                <div class="work-item ${item.status}" onclick="showWorkItemDetail('${item.id}')">
+                    <div class="work-item-header">
+                        <span class="work-item-type">${item.source}</span>
+                        <span class="work-item-id">${item.id}</span>
+                    </div>
+                    <div class="work-item-title">
+                        <span class="priority-indicator priority-${item.priority}"></span>
+                        ${item.title}
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('queueCount').textContent = state.workItems.length + ' Items';
+        }
+
+        function addAuditEntry(entry) {
+            state.auditLog.unshift(entry);
+            renderAuditLog();
+            document.getElementById('auditCount').textContent = state.auditLog.length + ' Entries';
+        }
+
+        function renderAuditLog() {
+            const container = document.getElementById('auditLog');
+            const filtered = state.auditLog.filter(e => state.auditFilter === 'all' || e.actionType === state.auditFilter);
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">&#128209;</div><div>No matching entries</div></div>';
+                return;
+            }
+            container.innerHTML = filtered.slice(0, 15).map((entry, idx) => `
+                <div class="audit-entry ${idx === 0 ? 'new' : ''}">
+                    <span class="audit-timestamp">${formatShortTime(new Date(entry.timestamp))}</span>
+                    <span class="audit-agent">${entry.agentName}</span>
+                    <span class="audit-action ${entry.actionType}">${entry.actionType}</span>
+                    <span class="audit-workitem">${entry.workItemId}</span>
+                    <span class="audit-detail">${entry.detail}</span>
+                </div>
+            `).join('');
+        }
+
+        function updateProcessingView(workItem, step, stepIndex, totalSteps) {
+            const container = document.getElementById('processingView');
+            const systems = ['PolicyCenter', 'BillingHub', 'ClaimsPro'];
+            const systemBadges = systems.map(s => `<span class="system-badge ${step.system === s ? 'active' : ''}">${s}</span>`).join('');
+            const stepsHtml = workItem.processingSteps.slice(0, stepIndex + 1).map((s, i) => `
+                <div class="processing-step">
+                    <div class="step-indicator ${i < stepIndex ? 'complete' : i === stepIndex ? 'active' : 'pending'}">${i < stepIndex ? '&#10003;' : i === stepIndex ? '&#9679;' : (i + 1)}</div>
+                    <div class="step-content">
+                        <div class="step-title">${s.detail}</div>
+                        <div class="step-detail">${s.agent} &bull; ${s.action}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="active-processing has-activity">
+                    <div class="processing-header">
+                        <span class="processing-agent">${step.agent} Agent</span>
+                        <span class="processing-time">Step ${stepIndex + 1}/${totalSteps}</span>
+                    </div>
+                    <div class="processing-item-title">${workItem.title}</div>
+                    <div style="font-size:10px;color:var(--text-muted)">${workItem.id}</div>
+                    <div style="margin-top:10px">${stepsHtml}</div>
+                    <div class="system-access">
+                        <div class="system-access-title">System Access</div>
+                        <div class="system-badges">${systemBadges}</div>
+                    </div>
+                </div>
+                ${workItem.isEscalation && step.action === 'escalate' ? `
+                <div class="escalation-panel visible">
+                    <div class="escalation-header">
+                        <div class="escalation-icon">&#9888;</div>
+                        <span class="escalation-title">Human Decision Required</span>
+                    </div>
+                    <div class="escalation-reason"><strong>Reason:</strong> ${workItem.data.escalationReason}</div>
+                    <div class="escalation-actions">
+                        <button class="escalation-btn approve" onclick="handleEscalationDecision('approve','${workItem.id}')">Approve</button>
+                        <button class="escalation-btn reject" onclick="handleEscalationDecision('reject','${workItem.id}')">Deny</button>
+                        <button class="escalation-btn info" onclick="handleEscalationDecision('info','${workItem.id}')">Request Info</button>
+                    </div>
+                </div>` : ''}
+            `;
+        }
+
+        function clearProcessingView() {
+            document.getElementById('processingView').innerHTML = '<div class="empty-state"><div class="empty-icon">&#9881;</div><div>Processing complete</div></div>';
+        }
+
+        function toggleDemo() {
+            if (!state.demoRunning) {
+                state.demoRunning = true; state.demoPaused = false;
+                document.getElementById('playIcon').textContent = '⏸';
+                document.getElementById('playText').textContent = 'Pause';
+                document.getElementById('startDemo').classList.remove('primary');
+                processWorkItemsSequentially();
+            } else {
+                state.demoPaused = !state.demoPaused;
+                document.getElementById('playIcon').textContent = state.demoPaused ? '▶' : '⏸';
+                document.getElementById('playText').textContent = state.demoPaused ? 'Resume' : 'Pause';
+            }
+        }
+
+        function resetDemo() {
+            state.demoRunning = false; state.demoPaused = false;
+            state.currentTime = new Date(2024, 10, 14, 8, 47, 0);
+            state.workItems = []; state.auditLog = [];
+            state.metrics = { active: 0, processing: 0, completed: 0, escalations: 0, totalSlaTime: 0, completedCount: 0 };
+            state.agentStats = {
+                orchestrator: { status: 'idle', activity: 'Monitoring queues...' },
+                intake: { status: 'idle', activity: 'Ready for intake...' },
+                policy: { status: 'idle', activity: 'Standing by...' },
+                billing: { status: 'idle', activity: 'Standing by...' },
+                status: { status: 'idle', activity: 'Standing by...' }
+            };
+            state.activeEscalation = null;
+            document.getElementById('playIcon').textContent = '▶';
+            document.getElementById('playText').textContent = 'Start Demo';
+            document.getElementById('startDemo').classList.add('primary');
+            document.getElementById('currentTime').textContent = formatTime(state.currentTime);
+            updateMetrics(); renderWorkQueue(); renderAuditLog(); clearProcessingView();
+            Object.keys(state.agentStats).forEach(updateAgentDisplay);
+        }
+
+        function setSpeed(speed) {
+            state.speed = speed;
+            document.querySelectorAll('.speed-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.speed === speed));
+        }
+
+        function filterAudit(filter) {
+            state.auditFilter = filter;
+            document.querySelectorAll('.audit-header-row .filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
+            renderAuditLog();
+        }
+
+        async function processWorkItemsSequentially() {
+            for (let i = 0; i < workItems.length; i++) {
+                if (!state.demoRunning) break;
+                while (state.demoPaused) await new Promise(r => setTimeout(r, 100));
+
+                const workItem = JSON.parse(JSON.stringify(workItems[i]));
+                workItem.status = 'pending';
+                state.workItems.push(workItem);
+                state.metrics.active++;
+                updateMetrics(); renderWorkQueue(); advanceTime(2);
+                await new Promise(r => setTimeout(r, getDelay(600)));
+                await processWorkItem(workItem);
+                await new Promise(r => setTimeout(r, getDelay(400)));
+            }
+            if (state.demoRunning) {
+                state.demoRunning = false;
+                document.getElementById('playIcon').textContent = '▶';
+                document.getElementById('playText').textContent = 'Restart';
+                document.getElementById('startDemo').classList.add('primary');
+                clearProcessingView();
+            }
+        }
+
+        async function processWorkItem(workItem) {
+            workItem.status = 'processing';
+            state.metrics.processing++;
+            renderWorkQueue(); updateMetrics();
+
+            for (let i = 0; i < workItem.processingSteps.length; i++) {
+                if (!state.demoRunning) break;
+                while (state.demoPaused) await new Promise(r => setTimeout(r, 100));
+
+                const step = workItem.processingSteps[i];
+                setAgentStatus(step.agent, 'processing', step.detail);
+                updateProcessingView(workItem, step, i, workItem.processingSteps.length);
+                addAuditEntry(createAuditEntry(workItem, step));
+
+                await new Promise(r => setTimeout(r, getDelay(1500 + Math.random() * 1500)));
+                advanceTime(1);
+
+                if (step.action === 'escalate' && workItem.isEscalation) {
+                    state.activeEscalation = workItem.id;
+                    workItem.status = 'escalated';
+                    state.metrics.escalations++;
+                    renderWorkQueue(); updateMetrics();
+                    while (state.activeEscalation === workItem.id) await new Promise(r => setTimeout(r, 100));
+                }
+
+                if (i < workItem.processingSteps.length - 1) {
+                    const nextAgent = workItem.processingSteps[i + 1].agent;
+                    if (nextAgent !== step.agent) setAgentStatus(step.agent, 'idle', getIdleMessage(step.agent));
+                }
+            }
+            if (workItem.status !== 'escalated' || !state.activeEscalation) completeWorkItem(workItem);
+        }
+
+        function completeWorkItem(workItem) {
+            workItem.status = 'completed';
+            state.metrics.active--; state.metrics.processing--; state.metrics.completed++;
+            state.metrics.totalSlaTime += 5 + Math.floor(Math.random() * 10);
+            state.metrics.completedCount++;
+            workItem.processingSteps.forEach(s => setAgentStatus(s.agent, 'idle', getIdleMessage(s.agent)));
+            updateMetrics(); renderWorkQueue();
+            setTimeout(() => { if (!state.workItems.some(w => w.status === 'processing')) clearProcessingView(); }, getDelay(400));
+        }
+
+        function setAgentStatus(agentId, status, activity) {
+            state.agentStats[agentId].status = status;
+            state.agentStats[agentId].activity = activity;
+            updateAgentDisplay(agentId);
+        }
+
+        function getIdleMessage(agentId) {
+            return { orchestrator: 'Monitoring queues...', intake: 'Ready for intake...', policy: 'Standing by...', billing: 'Standing by...', status: 'Standing by...' }[agentId];
+        }
+
+        function createAuditEntry(workItem, step) {
+            const names = { orchestrator: 'Orchestrator', intake: 'Intake', policy: 'Policy', billing: 'Billing', status: 'Status' };
+            return {
+                timestamp: formatTimestamp(state.currentTime),
+                agentId: `AGENT-${step.agent.toUpperCase()}`,
+                agentName: names[step.agent],
+                workItemId: workItem.id,
+                actionType: step.action,
+                detail: step.detail,
+                confidence: 85 + Math.floor(Math.random() * 13),
+                systemAccessed: step.system || null
+            };
+        }
+
+        function handleEscalationDecision(decision, workItemId) {
+            const workItem = state.workItems.find(w => w.id === workItemId);
+            if (!workItem) return;
+            const text = { approve: 'APPROVED by supervisor', reject: 'DENIED - claim must resolve first', info: 'Additional info requested' };
+            addAuditEntry({
+                timestamp: formatTimestamp(state.currentTime),
+                agentId: 'HUMAN-SUPERVISOR',
+                agentName: 'Supervisor',
+                workItemId: workItem.id,
+                actionType: 'resolve',
+                detail: text[decision],
+                confidence: 100
+            });
+            state.activeEscalation = null;
+            advanceTime(2);
+            completeWorkItem(workItem);
+        }
+
+        function showWorkItemDetail(itemId) {
+            const item = state.workItems.find(w => w.id === itemId);
+            if (!item) return;
+            document.getElementById('modalTitle').textContent = item.id;
+            document.getElementById('modalContent').innerHTML = `
+                <div class="modal-section">
+                    <div class="modal-section-title">Details</div>
+                    ${Object.entries(item.data).map(([k, v]) => `<div class="modal-field"><span class="modal-field-label">${k}:</span><span class="modal-field-value">${v}</span></div>`).join('')}
+                </div>
+            `;
+            document.getElementById('workItemModal').classList.add('visible');
+        }
+
+        function closeModal() { document.getElementById('workItemModal').classList.remove('visible'); }
+
+        function exportAuditLog() {
+            const blob = new Blob([JSON.stringify(state.auditLog, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'audit-log.json';
+            a.click();
+        }
+
+        document.getElementById('workItemModal').addEventListener('click', e => { if (e.target.classList.contains('modal-overlay')) closeModal(); });
+        document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.matches('input,textarea,button')) { e.preventDefault(); toggleDemo(); } if (e.code === 'Escape') closeModal(); });
+    </script>
+</body>
+</html>
